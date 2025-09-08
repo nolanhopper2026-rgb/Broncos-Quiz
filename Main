@@ -1,0 +1,168 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+
+const positionColors = {
+  QB: 'bg-blue-500',
+  RB: 'bg-green-400',
+  WR: 'bg-orange-500',
+  TE: 'bg-purple-400',
+  CB: 'bg-yellow-400',
+  S: 'bg-red-400',
+  LB: 'bg-pink-400',
+  DL: 'bg-gray-400',
+  OL: 'bg-indigo-400',
+  T: 'bg-indigo-400',
+  G: 'bg-indigo-300',
+  C: 'bg-indigo-200',
+  FB: 'bg-green-300',
+  LS: 'bg-gray-300',
+  K: 'bg-black text-white',
+  P: 'bg-black text-white',
+  default: 'bg-gray-300'
+};
+
+export default function BroncosRosterQuiz() {
+  const [roster, setRoster] = useState([]);
+  const [question, setQuestion] = useState(null);
+  const [answer, setAnswer] = useState("");
+  const [score, setScore] = useState(0);
+  const [asked, setAsked] = useState([]);
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    const rosterData = [
+      { name: "Kris Abrams-Draine", number: "31", position: "CB" },
+      { name: "Nate Adkins", number: "45", position: "TE" },
+      { name: "Zach Allen", number: "99", position: "DL" },
+      { name: "Tyler Badie", number: "28", position: "RB" },
+      { name: "Levelle Bailey", number: "56", position: "ILB" },
+      { name: "Jahdae Barron", number: "23", position: "CB" },
+      { name: "Garett Bolles", number: "72", position: "T" },
+      { name: "Nik Bonitto", number: "15", position: "OLB" },
+      { name: "Pat Bryant", number: "13", position: "WR" },
+      { name: "Jonathon Cooper", number: "0", position: "OLB" },
+      { name: "Jeremy Crawshaw", number: "16", position: "P" },
+      { name: "Frank Crum", number: "73", position: "T" },
+      { name: "J.K. Dobbins", number: "27", position: "RB" },
+      { name: "Sam Ehlinger", number: "4", position: "QB" },
+      { name: "Jonah Elliss", number: "52", position: "OLB" },
+      { name: "Evan Engram", number: "1", position: "TE" },
+      { name: "Alex Forsyth", number: "54", position: "C" },
+      { name: "Mitchell Fraboni", number: "48", position: "LS" },
+      { name: "John Franklin-Myers", number: "98", position: "DL" },
+      { name: "Troy Franklin", number: "11", position: "WR" },
+      { name: "Dre Greenlaw", number: "57", position: "LB" },
+      { name: "RJ Harvey", number: "12", position: "RB" },
+      { name: "Talanoa Hufanga", number: "9", position: "S" },
+      { name: "Jordan Jackson", number: "94", position: "DL" },
+      { name: "Brandon Jones", number: "22", position: "S" },
+      { name: "D.J. Jones", number: "93", position: "DT" },
+      { name: "Sai'vion Jones", number: "95", position: "DE" },
+      { name: "Devon Key", number: "26", position: "DB" },
+      { name: "Lucas Krull", number: "85", position: "TE" },
+      { name: "P.J. Locke", number: "6", position: "S" },
+      { name: "Wil Lutz", number: "3", position: "K" },
+      { name: "Mike McGlinchey", number: "69", position: "T" },
+      { name: "Jaleel McLaughlin", number: "38", position: "RB" },
+      { name: "Ja'Quan McMillian", number: "29", position: "CB" },
+      { name: "Quinn Meinerz", number: "77", position: "G/C" },
+      { name: "Marvin Mims Jr.", number: "19", position: "WR" },
+      { name: "Riley Moss", number: "21", position: "CB" },
+      { name: "Alex Palczewski", number: "63", position: "T" },
+      { name: "Matt Peart", number: "79", position: "T" },
+      { name: "Ben Powers", number: "74", position: "G" },
+      { name: "Adam Prentice", number: "46", position: "FB" },
+      { name: "Karene Reid", number: "47", position: "ILB" },
+      { name: "Que Robinson", number: "51", position: "OLB" },
+      { name: "Trent Sherfield Sr.", number: "5", position: "WR" },
+      { name: "Alex Singleton", number: "49", position: "ILB" },
+      { name: "JL Skinner", number: "34", position: "S" },
+      { name: "Jarrett Stidham", number: "8", position: "QB" },
+      { name: "Justin Strnad", number: "40", position: "ILB" },
+      { name: "Pat Surtain II", number: "2", position: "CB" },
+      { name: "Dondrea Tillman", number: "92", position: "OLB" },
+      { name: "Adam Trautman", number: "82", position: "TE" },
+      { name: "Eyioma Uwazurike", number: "96", position: "DL" },
+      { name: "Luke Wattenberg", number: "60", position: "C" }
+    ];
+    setRoster(rosterData);
+  }, []);
+
+  const nextQuestion = () => {
+    if (asked.length >= roster.length) {
+      setFinished(true);
+      return;
+    }
+    const remaining = roster.filter(player => !asked.includes(player.name));
+    const q = remaining[Math.floor(Math.random() * remaining.length)];
+    setQuestion(q);
+    setAnswer("");
+    setAsked(prev => [...prev, q.name]);
+  };
+
+  const checkAnswer = () => {
+    if (!question) return;
+    const input = answer.trim().toLowerCase();
+    const lastName = question.name.split(" ").slice(-1)[0].toLowerCase();
+    if (
+      input === question.name.toLowerCase() ||
+      input === lastName ||
+      input === question.number ||
+      input === question.position.toLowerCase()
+    ) {
+      setScore(prev => prev + 1);
+    }
+    nextQuestion();
+  };
+
+  const percent = asked.length ? Math.round((score / asked.length) * 100) : 0;
+
+  const renderAvatar = (name, position) => {
+    const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+    const colorClass = positionColors[position] || positionColors.default;
+    return (
+      <div className={`${colorClass} w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-4 shadow text-2xl font-bold`}>{initials}</div>
+    );
+  };
+
+  return (
+    <div className="p-6 max-w-2xl mx-auto bg-white text-blue-900">
+      <div className="text-center mb-6">
+        <img src="https://upload.wikimedia.org/wikipedia/en/4/44/Denver_Broncos_logo.svg" alt="Broncos Logo" className="w-24 h-24 mx-auto mb-4" />
+        <h1 className="text-2xl font-bold mb-2">Denver Broncos Quiz (2025–26)</h1>
+      </div>
+      <Card className="mb-4">
+        <CardContent>
+          {finished ? (
+            <div className="text-center">
+              <p className="text-xl font-semibold mb-4">Final Score: {score} / {asked.length} ({percent}%)</p>
+              <Button onClick={() => { setScore(0); setAsked([]); setFinished(false); setQuestion(null); }}>Play Again</Button>
+            </div>
+          ) : question ? (
+            <div>
+              <p className="mb-2">Score: {score} / {asked.length} ({percent}%)</p>
+              <Progress value={(asked.length / roster.length) * 100} className="mb-4" />
+              {renderAvatar(question.name, question.position)}
+              <p className="text-lg font-semibold mb-2">Who is #{question.number} ({question.position})?</p>
+              <input
+                type="text"
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && checkAnswer()}
+                className="border rounded p-2 w-full mb-2"
+                placeholder="Type name, last name, number, or position"
+              />
+              <Button onClick={checkAnswer} className="w-full">Submit</Button>
+            </div>
+          ) : (
+            <div className="text-center">
+              <Button onClick={nextQuestion}>Start Quiz</Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
